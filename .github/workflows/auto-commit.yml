@@ -1,28 +1,32 @@
+
 name: Daily Auto Commit
 
 on:
   schedule:
-    - cron: '0 1,3,5,7,9,11,13,15 * * *'  # Runs daily at 10:00 AM IST
-  workflow_dispatch:       # Allows manual trigger
+    - cron: '0 1,3,5,7,9,11,13,15 * * *'
+  workflow_dispatch:
 
 jobs:
   auto-commit:
     runs-on: ubuntu-latest
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      with:
-        token: ${{ secrets.GH_PAT }}  # Using the PAT you created
-    
-    - name: Make changes
-      run: |
-        echo "Auto-commit on $(date)" >> auto-log.txt
-    
-    - name: Commit and push
-      run: |
-        git config --global user.name "Sidd17890"
-        git config --global user.email "188419775+Sidd17890@users.noreply.github.com"
-        git add .
-        git commit -m "Automated daily commit: $(date '+%Y-%m-%d %H:%M')" || echo "No changes to commit"
-        git push https://${{ secrets.PAT }}@github.com/${{ github.repository }}.git
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Make changes
+        run: |
+          echo "Auto-commit on $(date)" >> auto-log.txt
+
+      - name: Commit and push
+        run: |
+          git config user.name "Sidd17890"
+          git config user.email "188419775+Sidd17890@users.noreply.github.com"
+
+          git add auto-log.txt
+
+          git commit -m "Automated commit: $(date '+%Y-%m-%d %H:%M')" || exit 0
+
+          git push
